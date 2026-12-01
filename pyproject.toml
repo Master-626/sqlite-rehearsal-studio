@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sqlite-rehearsal-studio"
+version = "0.1.0"
+description = "Rehearse offline SQLite client upgrades as a cross-version evidence matrix."
+requires-python = ">=3.11"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Master-626"}]
+keywords = ["sqlite", "migrations", "regression-testing", "offline-first"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Database",
+  "Topic :: Software Development :: Testing",
+  "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://master-626.github.io/sqlite-rehearsal-studio/"
+Repository = "https://github.com/Master-626/sqlite-rehearsal-studio"
+Issues = "https://github.com/Master-626/sqlite-rehearsal-studio/issues"
+
+[project.scripts]
+sqlite-rehearsal-studio = "sqlite_rehearsal.cli:main"
+sqlite-rehearsal-demo = "sqlite_rehearsal_demo.build_demo:main"
+
+[tool.setuptools]
+packages = ["sqlite_rehearsal", "sqlite_rehearsal_demo"]
+package-dir = { sqlite_rehearsal = "src/sqlite_rehearsal", sqlite_rehearsal_demo = "examples/field_service" }
+
+[tool.setuptools.package-data]
+sqlite_rehearsal_demo = ["sql/*.sql"]

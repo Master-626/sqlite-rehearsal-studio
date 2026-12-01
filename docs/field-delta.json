@@ -1,0 +1,176 @@
+{
+  "protocol": "sqlite-rehearsal/compare-v1",
+  "status": "changed",
+  "summary": {
+    "changes": 13,
+    "before_baselines": 2,
+    "after_baselines": 2
+  },
+  "changes": [
+    {
+      "baseline": null,
+      "field": "convergence.by_schema[\"7b8d611d9ba61f95300492ef8a6ee27c1e27e117ee54a26f5ab1786f4c54ca3f\"].baselines",
+      "op": "replace",
+      "before": [
+        "handset-v2"
+      ],
+      "after": [
+        "depot-v1",
+        "handset-v2"
+      ]
+    },
+    {
+      "baseline": null,
+      "field": "convergence.status",
+      "op": "replace",
+      "before": "insufficient",
+      "after": "match"
+    },
+    {
+      "baseline": null,
+      "field": "plan_sha256",
+      "op": "replace",
+      "before": "80c727754282190ab2b6c720bf657f7f3fe2ca7d77dd863c8fd938b7c851e1fb",
+      "after": "6198819562cb696c6e3d935cea227312120f1ee770aaeb37f2a53de63f4cdd9c"
+    },
+    {
+      "baseline": null,
+      "field": "status",
+      "op": "replace",
+      "before": "failed",
+      "after": "passed"
+    },
+    {
+      "baseline": "depot-v1",
+      "field": "assertions[minutes-match-independent-slips].actual",
+      "op": "replace",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "baseline": "depot-v1",
+      "field": "assertions[minutes-match-independent-slips].status",
+      "op": "replace",
+      "before": "failed",
+      "after": "passed"
+    },
+    {
+      "baseline": "depot-v1",
+      "field": "assertions[slips-still-link-to-orders]",
+      "op": "add",
+      "before": null,
+      "after": {
+        "id": "slips-still-link-to-orders",
+        "expected": 0,
+        "actual": 0,
+        "status": "passed",
+        "sha256": "7d620d5210b7aaeea1186f2f98d2b9130699bdf260bab4ffb8ab6b782caecd2d"
+      }
+    },
+    {
+      "baseline": "depot-v1",
+      "field": "assertions[zero-minute-visits-survive]",
+      "op": "add",
+      "before": null,
+      "after": {
+        "id": "zero-minute-visits-survive",
+        "expected": 0,
+        "actual": 0,
+        "status": "passed",
+        "sha256": "855a5214f6f2aa9711447a4e668dbd4bb492bae018f7819e49cbaa0c38140bfc"
+      }
+    },
+    {
+      "baseline": "depot-v1",
+      "field": "failure",
+      "op": "replace",
+      "before": {
+        "phase": "assertion",
+        "assertion": "minutes-match-independent-slips",
+        "sql_sha256": "741ffc7b38dca4bb672d5be2452af7b1439c636cc389602314cb40bfb613a9a5",
+        "message": "assertion value mismatch"
+      },
+      "after": null
+    },
+    {
+      "baseline": "depot-v1",
+      "field": "rollback",
+      "op": "replace",
+      "before": "verified",
+      "after": "not-needed"
+    },
+    {
+      "baseline": "depot-v1",
+      "field": "status",
+      "op": "replace",
+      "before": "failed",
+      "after": "passed"
+    },
+    {
+      "baseline": "depot-v1",
+      "field": "steps",
+      "op": "replace",
+      "before": [
+        {
+          "id": "decode-paper-ledger",
+          "from": 1,
+          "to": 2,
+          "sha256": "c0d475ddc65540df429b8e922bf6da01f19f3abf48b8e9a42323d85f5ddee4db",
+          "status": "applied",
+          "statements": 2
+        },
+        {
+          "id": "labor-register",
+          "from": 2,
+          "to": 3,
+          "sha256": "ded22a4cde2c13f0ebe444b3f47de4ed9d07245b8c187310b1ece4cf5db64ab0",
+          "status": "applied",
+          "statements": 4
+        }
+      ],
+      "after": [
+        {
+          "id": "decode-paper-ledger",
+          "from": 1,
+          "to": 2,
+          "sha256": "c0d475ddc65540df429b8e922bf6da01f19f3abf48b8e9a42323d85f5ddee4db",
+          "status": "applied",
+          "statements": 2
+        },
+        {
+          "id": "labor-register",
+          "from": 2,
+          "to": 3,
+          "sha256": "b28b68577adfc0d1930c45fea0b31e8d5dbc296a00f297e18abc2e6879003dbd",
+          "status": "applied",
+          "statements": 4
+        }
+      ]
+    },
+    {
+      "baseline": "handset-v2",
+      "field": "steps",
+      "op": "replace",
+      "before": [
+        {
+          "id": "labor-register",
+          "from": 2,
+          "to": 3,
+          "sha256": "ded22a4cde2c13f0ebe444b3f47de4ed9d07245b8c187310b1ece4cf5db64ab0",
+          "status": "applied",
+          "statements": 4
+        }
+      ],
+      "after": [
+        {
+          "id": "labor-register",
+          "from": 2,
+          "to": 3,
+          "sha256": "b28b68577adfc0d1930c45fea0b31e8d5dbc296a00f297e18abc2e6879003dbd",
+          "status": "applied",
+          "statements": 4
+        }
+      ]
+    }
+  ]
+}

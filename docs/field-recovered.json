@@ -1,0 +1,227 @@
+{
+  "protocol": "sqlite-rehearsal/v1",
+  "name": "Field service / Labor register",
+  "target": 3,
+  "plan_sha256": "6198819562cb696c6e3d935cea227312120f1ee770aaeb37f2a53de63f4cdd9c",
+  "sqlite_version": "3.49.1",
+  "runs": [
+    {
+      "baseline": "depot-v1",
+      "from": 1,
+      "target": 3,
+      "status": "passed",
+      "plan": [
+        "decode-paper-ledger",
+        "labor-register"
+      ],
+      "steps": [
+        {
+          "id": "decode-paper-ledger",
+          "from": 1,
+          "to": 2,
+          "sha256": "c0d475ddc65540df429b8e922bf6da01f19f3abf48b8e9a42323d85f5ddee4db",
+          "status": "applied",
+          "statements": 2
+        },
+        {
+          "id": "labor-register",
+          "from": 2,
+          "to": 3,
+          "sha256": "b28b68577adfc0d1930c45fea0b31e8d5dbc296a00f297e18abc2e6879003dbd",
+          "status": "applied",
+          "statements": 4
+        }
+      ],
+      "assertions": [
+        {
+          "id": "every-order-has-a-register",
+          "expected": 0,
+          "actual": 0,
+          "status": "passed",
+          "sha256": "d75dc117ffd302777ea41175d6a54dcb225fa7a30d1cb1442c22d8604a45fbe6"
+        },
+        {
+          "id": "minutes-match-independent-slips",
+          "expected": 0,
+          "actual": 0,
+          "status": "passed",
+          "sha256": "741ffc7b38dca4bb672d5be2452af7b1439c636cc389602314cb40bfb613a9a5"
+        },
+        {
+          "id": "zero-minute-visits-survive",
+          "expected": 0,
+          "actual": 0,
+          "status": "passed",
+          "sha256": "855a5214f6f2aa9711447a4e668dbd4bb492bae018f7819e49cbaa0c38140bfc"
+        },
+        {
+          "id": "slips-still-link-to-orders",
+          "expected": 0,
+          "actual": 0,
+          "status": "passed",
+          "sha256": "7d620d5210b7aaeea1186f2f98d2b9130699bdf260bab4ffb8ab6b782caecd2d"
+        }
+      ],
+      "schema_diff": {
+        "added": [
+          {
+            "type": "index",
+            "name": "slips_for_order",
+            "table": "time_slips",
+            "sql": "CREATE INDEX slips_for_order ON time_slips(order_id)"
+          },
+          {
+            "type": "table",
+            "name": "labor_register",
+            "table": "labor_register",
+            "sql": "CREATE TABLE labor_register (\n    order_id INTEGER PRIMARY KEY REFERENCES work_orders(id),\n    minutes INTEGER CHECK (minutes >= 0)\n)"
+          }
+        ],
+        "removed": [],
+        "changed": [
+          {
+            "type": "table",
+            "name": "work_orders",
+            "before": {
+              "type": "table",
+              "name": "work_orders",
+              "table": "work_orders",
+              "sql": "CREATE TABLE work_orders (\n    id INTEGER PRIMARY KEY,\n    asset TEXT NOT NULL,\n    labor_minutes INTEGER\n)"
+            },
+            "after": {
+              "type": "table",
+              "name": "work_orders",
+              "table": "work_orders",
+              "sql": "CREATE TABLE work_orders (\n    id INTEGER PRIMARY KEY,\n    asset TEXT NOT NULL,\n    intake TEXT NOT NULL DEFAULT 'paper')"
+            }
+          }
+        ]
+      },
+      "schema_before_sha256": "2c745725672b7aa1ea0ba4f9c1859315c9ed6b70a894401e2d9638709f4d73bf",
+      "schema_after_sha256": "7b8d611d9ba61f95300492ef8a6ee27c1e27e117ee54a26f5ab1786f4c54ca3f",
+      "failure": null,
+      "snapshot": {
+        "mode": "offline-copy",
+        "database_sha256": "824c077b73fd07b677164d13bb37811d72d10cd34f729c9dabf2e93ebcbc256e",
+        "database_bytes": 12288,
+        "wal_sha256": null,
+        "wal_bytes": 0,
+        "snapshot_sha256": "eee7cbb68f438d46324f89b8c0d762366f57c2c78bb237bfaf1d3d2bdf8aeff3",
+        "page_count": 3,
+        "page_size": 4096
+      },
+      "rollback": "not-needed"
+    },
+    {
+      "baseline": "handset-v2",
+      "from": 2,
+      "target": 3,
+      "status": "passed",
+      "plan": [
+        "labor-register"
+      ],
+      "steps": [
+        {
+          "id": "labor-register",
+          "from": 2,
+          "to": 3,
+          "sha256": "b28b68577adfc0d1930c45fea0b31e8d5dbc296a00f297e18abc2e6879003dbd",
+          "status": "applied",
+          "statements": 4
+        }
+      ],
+      "assertions": [
+        {
+          "id": "every-order-has-a-register",
+          "expected": 0,
+          "actual": 0,
+          "status": "passed",
+          "sha256": "d75dc117ffd302777ea41175d6a54dcb225fa7a30d1cb1442c22d8604a45fbe6"
+        },
+        {
+          "id": "minutes-match-independent-slips",
+          "expected": 0,
+          "actual": 0,
+          "status": "passed",
+          "sha256": "741ffc7b38dca4bb672d5be2452af7b1439c636cc389602314cb40bfb613a9a5"
+        },
+        {
+          "id": "zero-minute-visits-survive",
+          "expected": 0,
+          "actual": 0,
+          "status": "passed",
+          "sha256": "855a5214f6f2aa9711447a4e668dbd4bb492bae018f7819e49cbaa0c38140bfc"
+        },
+        {
+          "id": "slips-still-link-to-orders",
+          "expected": 0,
+          "actual": 0,
+          "status": "passed",
+          "sha256": "7d620d5210b7aaeea1186f2f98d2b9130699bdf260bab4ffb8ab6b782caecd2d"
+        }
+      ],
+      "schema_diff": {
+        "added": [
+          {
+            "type": "index",
+            "name": "slips_for_order",
+            "table": "time_slips",
+            "sql": "CREATE INDEX slips_for_order ON time_slips(order_id)"
+          },
+          {
+            "type": "table",
+            "name": "labor_register",
+            "table": "labor_register",
+            "sql": "CREATE TABLE labor_register (\n    order_id INTEGER PRIMARY KEY REFERENCES work_orders(id),\n    minutes INTEGER CHECK (minutes >= 0)\n)"
+          }
+        ],
+        "removed": [],
+        "changed": [
+          {
+            "type": "table",
+            "name": "work_orders",
+            "before": {
+              "type": "table",
+              "name": "work_orders",
+              "table": "work_orders",
+              "sql": "CREATE TABLE work_orders (\n    id INTEGER PRIMARY KEY,\n    asset TEXT NOT NULL,\n    labor_minutes INTEGER\n, intake TEXT NOT NULL DEFAULT 'paper')"
+            },
+            "after": {
+              "type": "table",
+              "name": "work_orders",
+              "table": "work_orders",
+              "sql": "CREATE TABLE work_orders (\n    id INTEGER PRIMARY KEY,\n    asset TEXT NOT NULL,\n    intake TEXT NOT NULL DEFAULT 'paper')"
+            }
+          }
+        ]
+      },
+      "schema_before_sha256": "0606c87587c99543354dc4b834b298dc00937956a467fa7b177c90a19fb6acbb",
+      "schema_after_sha256": "7b8d611d9ba61f95300492ef8a6ee27c1e27e117ee54a26f5ab1786f4c54ca3f",
+      "failure": null,
+      "snapshot": {
+        "mode": "offline-copy",
+        "database_sha256": "5b4bbe5a8bdefb9fd470c59f240635289becbce675fe35f36ab70c58ef8f1f57",
+        "database_bytes": 12288,
+        "wal_sha256": null,
+        "wal_bytes": 0,
+        "snapshot_sha256": "37c2dc19a516a80ed5696894bcf07140952e06da554e4e0cf4416345bbc7522d",
+        "page_count": 3,
+        "page_size": 4096
+      },
+      "rollback": "not-needed"
+    }
+  ],
+  "convergence": {
+    "status": "match",
+    "groups": [
+      {
+        "schema_sha256": "7b8d611d9ba61f95300492ef8a6ee27c1e27e117ee54a26f5ab1786f4c54ca3f",
+        "baselines": [
+          "depot-v1",
+          "handset-v2"
+        ]
+      }
+    ]
+  },
+  "status": "passed"
+}
