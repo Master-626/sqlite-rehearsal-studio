@@ -96,14 +96,20 @@ class Project(unittest.TestCase):
 
     def test_source_drift_stops_replay(self):
         original = engine._stream
+        injected = []
         def change_main(path, deadline, copy=None):
             result = original(path, deadline, copy)
-            if path == self.db and copy is not None:
+            # Runner temp paths may have a short-name or symlink alias on
+            # Windows/macOS. Compare the actual file, not path spelling.
+            if copy is not None and path.samefile(self.db):
                 with self.db.open("ab") as handle:
                     handle.write(b"concurrent-change")
+                injected.append(True)
             return result
         with patch.object(engine, "_stream", side_effect=change_main):
             lane = self.lane()
+        self.assertEqual(injected, [True])
+        self.assertEqual(lane["status"], "failed")
         self.assertIn("source drift", lane["failure"]["message"])
         self.assertEqual(lane["steps"], [])
 
