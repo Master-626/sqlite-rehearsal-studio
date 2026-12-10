@@ -12,6 +12,7 @@ import re
 import sqlite3
 import tempfile
 import time
+from collections.abc import Iterable
 from contextlib import closing
 from pathlib import Path
 from typing import Any
@@ -129,7 +130,9 @@ def _statements(sql):
         elif pair in ("--", "/*"):
             state = pair
             i += 1
-        elif start is None and (c.isspace() or c == ";"):
+        # SQLite does not treat all Python/Unicode whitespace as SQL whitespace.
+        # Keep other characters (e.g. NBSP and vertical tab) for SQLite to reject.
+        elif start is None and c in " \t\n\r\f;":
             pass
         else:
             if start is None:
@@ -149,7 +152,25 @@ def _statements(sql):
         raise ConfigError("unterminated SQL block comment")
 
 
-def _load(manifest_path):
+def _select_lanes(lanes, baseline_ids):
+    if baseline_ids is None:
+        return lanes
+    if isinstance(baseline_ids, (str, bytes)):
+        raise ConfigError("baseline_ids must be a nonempty iterable of baseline IDs")
+    try:
+        requested = iter(baseline_ids)
+    except TypeError:
+        raise ConfigError("baseline_ids must be a nonempty iterable of baseline IDs") from None
+    selected = {_identifier(value, "selected baseline id") for value in requested}
+    if not selected:
+        raise ConfigError("select at least one baseline")
+    unknown = selected - {lane["id"] for lane in lanes}
+    if unknown:
+        raise ConfigError(f"unknown baseline id(s): {', '.join(sorted(unknown))}")
+    return [lane for lane in lanes if lane["id"] in selected]
+
+
+def _load(manifest_path, *, baseline_ids=None):
     manifest_path = Path(manifest_path).resolve()
     root = manifest_path.parent
     try:
@@ -203,6 +224,9 @@ def _load(manifest_path):
         checks.append({**row, "sha256": _digest(row["sql"].encode())})
     if not checks:
         raise ConfigError("at least one named assertion is required")
+    # Validate the complete manifest before limiting execution. Filtering here
+    # also commits the chosen lanes to the existing plan fingerprint.
+    lanes = _select_lanes(lanes, baseline_ids)
     summary = {"protocol": PROTOCOL, "name": m["name"], "target": target, "baselines": lanes,
                "migrations": migrations, "assertions": [r["id"] for r in checks]}
     summary["plan_sha256"] = _signature({"plan": summary, "checks": [
@@ -210,9 +234,13 @@ def _load(manifest_path):
     return root, summary, scripts, checks
 
 
-def plan(manifest_path: str | Path) -> dict:
-    """Validate the graph, hash developer scripts, and list lanes. No SQLite is opened."""
-    return _load(manifest_path)[1]
+def plan(manifest_path: str | Path, *, baseline_ids: Iterable[str] | None = None) -> dict:
+    """Validate the full graph and list selected lanes without opening SQLite.
+
+    Omit baseline_ids for every lane. Explicit selections must be nonempty and
+    use known IDs; duplicates are collapsed and manifest order is preserved.
+    """
+    return _load(manifest_path, baseline_ids=baseline_ids)[1]
 
 
 def _check_time(deadline):
@@ -437,16 +465,19 @@ def _lane(root, p, edges, scripts, checks, lane, seconds, directory):
     return run
 
 
-def rehearse(manifest_path: str | Path, *, timeout_seconds: float = 30.0) -> dict:
-    """Run every lane on private files, returning the stable report used by UI and CI.
+def rehearse(manifest_path: str | Path, *, timeout_seconds: float = 30.0,
+             baseline_ids: Iterable[str] | None = None) -> dict:
+    """Run selected lanes on private files, returning the stable report used by UI and CI.
 
     The time budget is cooperative per lane, not a process resource limit. No row
     scans are performed by the evidence collector; developer SQL may scan any data.
+    Omit baseline_ids to run every lane. The complete manifest is always validated;
+    convergence and the matrix verdict describe only the selected lanes.
     """
     if isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, (float, int)) or not (
             math.isfinite(timeout_seconds) and timeout_seconds > 0):
         raise ConfigError("timeout_seconds must be a positive finite number")
-    root, p, scripts, checks = _load(manifest_path)
+    root, p, scripts, checks = _load(manifest_path, baseline_ids=baseline_ids)
     edges = {m["id"]: m for m in p["migrations"]}
     runs = []
     for lane in p["baselines"]:
