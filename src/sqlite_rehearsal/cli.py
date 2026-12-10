@@ -83,6 +83,9 @@ def _parser():
     run.add_argument("--html", type=Path, help="also create a standalone HTML report")
     run.add_argument("--timeout", type=float, default=30.0, metavar="SECONDS",
                      help="cooperative per-baseline budget (default: 30 seconds)")
+    for command in (plan, run):
+        command.add_argument("--baseline", dest="baseline_ids", action="append", metavar="ID",
+                             help="select a baseline by ID; repeat for more (default: all baselines)")
     report = subs.add_parser("report", help="render existing evidence without opening any database")
     report.add_argument("evidence", type=Path)
     report.add_argument("--html", type=Path, required=True, help="new standalone HTML file")
@@ -100,14 +103,15 @@ def _run(args):
         return 0
 
     if args.command == "plan":
-        result = engine.plan(args.manifest)
+        result = engine.plan(args.manifest, baseline_ids=args.baseline_ids)
         code = 0
     elif args.command == "compare":
         from .comparison import compare
         result = compare(_load(args.before), _load(args.after))
         code = 0 if result["status"] == "identical" else 1
     else:
-        result = engine.rehearse(args.manifest, timeout_seconds=args.timeout)
+        result = engine.rehearse(args.manifest, timeout_seconds=args.timeout,
+                                 baseline_ids=args.baseline_ids)
         validate_report(result)
         files = [(args.json, "JSON", _json(result))]
         if args.html:
